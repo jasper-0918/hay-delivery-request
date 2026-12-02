@@ -122,8 +122,12 @@ describe("validateDeliveryRequest", () => {
       expect(result.ok && result.data.bales).toBe(expected);
     });
 
-    it.each(["", " ", "abc", "1.5", "-1", "1e1", "+5", "1,000"])("rejects %j as not a whole number", (bales) => {
+    it.each(["", " ", "abc", "abc,def", "1.5", "-1", "1e1", "+5"])("rejects %j as not a whole number", (bales) => {
       expect(errorsFor({ bales }).bales).toBe("Enter a whole number of bales.");
+    });
+
+    it.each(["1,000", "10,000", "1,5", " 2,500 "])("rejects %j and asks for the number without commas", (bales) => {
+      expect(errorsFor({ bales }).bales).toBe("Type the number without commas, like 1000.");
     });
 
     it("rejects 0", () => {

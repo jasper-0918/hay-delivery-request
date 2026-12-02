@@ -24,6 +24,7 @@ const NAME_REQUIRED = "Enter your name.";
 const PHONE_REQUIRED = "Enter your phone number.";
 const ZIP_INVALID = "Enter a 5-digit ZIP code.";
 const BALES_NOT_WHOLE = "Enter a whole number of bales.";
+const BALES_HAS_COMMA = "Type the number without commas, like 1000.";
 
 const deliveryRequestSchema = z.object({
   name: z
@@ -48,6 +49,8 @@ const deliveryRequestSchema = z.object({
   bales: z
     .string({ error: BALES_NOT_WHOLE })
     .trim()
+    // Digits with commas ("1,000") get their own message; this issue comes first, so it is the one shown.
+    .refine((value) => !(value.includes(",") && /^[\d,]+$/.test(value)), BALES_HAS_COMMA)
     .regex(/^\d+$/, BALES_NOT_WHOLE)
     .transform(Number)
     .pipe(
