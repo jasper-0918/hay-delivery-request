@@ -63,10 +63,11 @@ as $$
   );
 $$;
 
--- RLS policies run as the calling role, so authenticated needs both of these or a staff read fails with
--- "permission denied" instead of returning rows.
+-- The read policy runs the function as the calling role, so authenticated needs EXECUTE or every signed-in
+-- read fails with "permission denied for function is_staff". It does NOT need USAGE on schema private: the
+-- policy stores a resolved reference to the function, so the schema is never looked up by name at query time.
+-- Verified on the live project by revoking each grant in turn and running npm run test:rls.
 revoke all on function private.is_staff() from public, anon;
-grant usage on schema private to authenticated;
 grant execute on function private.is_staff() to authenticated;
 
 -- 4. Table privileges -------------------------------------------------------------------------------------------
