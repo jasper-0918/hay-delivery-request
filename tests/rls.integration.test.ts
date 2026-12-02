@@ -4,6 +4,8 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { toRow } from "@/lib/delivery-request";
+import { getDeliveryQuote } from "@/lib/delivery-rules";
 
 const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !SUPABASE_SECRET_KEY) {
@@ -123,6 +125,20 @@ describe("anonymous visitor (publishable key, no login)", () => {
     const { error } = await anon.from("staff_members").select("*");
     expect(error?.code).toBe(PERMISSION_DENIED);
   });
+
+  it.each([
+    ["qualified", "32696", 10],
+    ["below_minimum", "32669", 1],
+    ["custom_quote", "32601", 1],
+    ["unknown_zip", "90210", 1],
+  ])("accepts the row the app builds for a %s request", async (outcome, zip, bales) => {
+    const request = { name: `${marker} app ${outcome}`, phone: "+13525281255", zip, baleType: "3-string", bales } as const;
+    const appRow = toRow(request, getDeliveryQuote({ zip, baleType: "3-string", bales }));
+    expect(appRow.outcome).toBe(outcome);
+
+    const { error } = await anon.from("delivery_requests").insert(appRow);
+    expect(error).toBeNull();
+  });
 });
 
 describe("signed-in user who is not staff", () => {
@@ -160,7 +176,7 @@ describe("staff user", () => {
     const { data, error } = await staff
       .from("delivery_requests")
       .select("name, phone, zip, bale_type, bale_count, outcome, zone, road_miles, delivery_fee_cents")
-      .like("name", `${marker}%`)
+      .in("name", [marker, `${marker} customer`])
       .order("name");
     expect(error).toBeNull();
     expect(data).toEqual([
