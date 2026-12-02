@@ -1,7 +1,8 @@
 // Delivery rules for hay delivery requests. Pure functions only: no I/O, no database, no UI.
 // Inputs are validated before they get here (see validation.ts); the guard below only catches misuse.
 
-export type BaleType = "2-string" | "3-string";
+export const BALE_TYPES = ["2-string", "3-string"] as const;
+export type BaleType = (typeof BALE_TYPES)[number];
 
 /** Sample road mileage from the store, hardcoded per the brief. Not real distances. */
 export const ZIP_ROAD_MILES: Readonly<Record<string, number>> = {
