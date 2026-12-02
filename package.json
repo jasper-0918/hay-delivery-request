@@ -11,9 +11,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:rls": "vitest run --config vitest.rls.config.mts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
